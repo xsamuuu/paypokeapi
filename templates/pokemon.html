@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}{{ pokemon.name|capitalize if pokemon else 'Pokémon' }}{% endblock %}
+{% block content %}
+{% if pokemon %}
+<div class="row">
+  <div class="col-md-4 text-center">
+    <img src="{{ pokemon.image }}" class="img-fluid" alt="{{ pokemon.name }}">
+  </div>
+  <div class="col-md-8">
+    <h2 class="text-capitalize">{{ pokemon.name }} (#{{ pokemon.id }})</h2>
+    <ul class="list-group mb-3">
+      <li class="list-group-item"><strong>Height:</strong> {{ pokemon.height }}</li>
+      <li class="list-group-item"><strong>Weight:</strong> {{ pokemon.weight }}</li>
+      <li class="list-group-item"><strong>Types:</strong> {{ pokemon.types | join(', ') }}</li>
+      <li class="list-group-item"><strong>Abilities:</strong> {{ pokemon.abilities | join(', ') }}</li>
+    </ul>
+    <h4>Stats</h4>
+    <ul class="list-group">
+      {% for stat, value in pokemon.stats.items() %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span class="text-capitalize">{{ stat }}</span>
+        <span class="badge bg-primary rounded-pill">{{ value }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-danger">Pokémon not found.</div>
+{% endif %}
+{% endblock %}

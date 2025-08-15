@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Pokémon List{% endblock %}
+{% block content %}
+
+<form class="row g-3 mb-4" method="get" action="{{ url_for('index') }}">
+  <div class="col-12 col-md-3">
+    <label class="form-label">Tipo</label>
+    <select name="type" class="form-select">
+      <option value="" {{ request.args.get('type','')=='' and 'selected' or '' }}>Todos</option>
+      {% for t in type_options %}
+      <option value="{{ t }}" {{ request.args.get('type')==t and 'selected' or '' }}>{{ t|capitalize }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-12 col-md-3">
+    <label class="form-label">Legendario</label>
+    <select name="legendary" class="form-select">
+      <option value="" {{ request.args.get('legendary','')=='' and 'selected' or '' }}>Todos</option>
+      <option value="true" {{ request.args.get('legendary')=='true' and 'selected' or '' }}>Solo legendarios/míticos</option>
+      <option value="false" {{ request.args.get('legendary')=='false' and 'selected' or '' }}>No legendarios/míticos</option>
+    </select>
+  </div>
+  <div class="col-12 col-md-3">
+    <label class="form-label">Generación</label>
+    <select name="generation" class="form-select">
+      <option value="" {{ request.args.get('generation','')=='' and 'selected' or '' }}>Todas</option>
+      {% for g in gen_options %}
+      <option value="{{ g }}" {{ request.args.get('generation')==g|string and 'selected' or '' }}>Gen {{ g }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-12 col-md-3">
+    <label class="form-label">Por página</label>
+    <input type="number" name="limit" class="form-control" min="1" max="120"
+           value="{{ per_page or 60 }}">
+  </div>
+  <div class="col-12 d-flex gap-2">
+    <button class="btn btn-primary" type="submit">Filtrar</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('index') }}">Limpiar</a>
+  </div>
+</form>
+
+{% if total is defined %}
+<p class="text-muted">Mostrando {{ pokemon_list|length }} de {{ total }} resultados.</p>
+{% endif %}
+
+<div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-4">
+  {% for pokemon in pokemon_list %}
+  <div class="col">
+    <div class="card h-100 text-center">
+      <img src="{{ pokemon.image }}" class="card-img-top p-2" alt="{{ pokemon.name }}">
+      <div class="card-body">
+        <h5 class="card-title text-capitalize mb-0">{{ pokemon.name }}</h5>
+        <a href="{{ url_for('pokemon_detail', pokemon_id=pokemon.id) }}" class="stretched-link"></a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% if not pokemon_list %}
+<div class="alert alert-warning mt-3">No se encontraron Pokémon con esos filtros.</div>
+{% endif %}
+
+{% if total_pages is defined and total_pages > 1 %}
+<nav class="mt-4" aria-label="Paginación">
+  <ul class="pagination justify-content-center">
+    <li class="page-item {{ not prev_url and 'disabled' or '' }}">
+      <a class="page-link" href="{{ prev_url or '#' }}">Anterior</a>
+    </li>
+    <li class="page-item disabled">
+      <span class="page-link">Página {{ page }} / {{ total_pages }}</span>
+    </li>
+    <li class="page-item {{ not next_url and 'disabled' or '' }}">
+      <a class="page-link" href="{{ next_url or '#' }}">Siguiente</a>
+    </li>
+  </ul>
+</nav>
+{% endif %}
+
+{% endblock %}
